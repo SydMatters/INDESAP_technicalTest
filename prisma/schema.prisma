@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum WorkSessionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Employee {
+  id           String        @id @default(cuid())
+  userCode     String        @unique
+  name         String?
+  createdAt    DateTime      @default(now())
+  workSessions WorkSession[]
+
+  @@map("employees")
+}
+
+model WorkSession {
+  id           String            @id @default(cuid())
+  employeeId   String
+  workDate     DateTime          @db.Date
+  startTime    DateTime          @db.Timestamptz(3)
+  endTime      DateTime?         @db.Timestamptz(3)
+  totalSeconds Int?
+  status       WorkSessionStatus @default(ACTIVE)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+  employee     Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, status])
+  @@index([employeeId, workDate(sort: Desc)])
+  @@map("work_sessions")
+}
