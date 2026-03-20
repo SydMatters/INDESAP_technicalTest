@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { APP_NAME } from "@/lib/constants";
@@ -19,6 +20,7 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className="font-brand">
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
